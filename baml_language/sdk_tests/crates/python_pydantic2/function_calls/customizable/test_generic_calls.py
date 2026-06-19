@@ -201,6 +201,49 @@ def test_instance_method_unparameterized_receiver_raises():
         GenericBox(value=5).pair_with("x", _types={"U": str})
 
 
+# ===========================================================================
+# Phase 6: ergonomic subscript syntax — `fn[T1, T2](...)` sugar for
+# `fn(..., _types={...})`. Pure front-end desugaring; identical behavior.
+# ===========================================================================
+
+
+def test_subscript_free_function_single():
+    assert one_type_arg[int]() == "int"
+    assert one_type_arg[str]() == "string"
+    nested = one_type_arg[GenericBox[int]]()
+    assert "GenericBox" in nested and "int" in nested
+
+
+def test_subscript_free_function_multiple():
+    assert two_type_args[int, str]() == "int | string"
+
+
+def test_subscript_equivalent_to_types_kwarg():
+    # Subscript is pure sugar: same result as the explicit `_types=` form.
+    assert identity[int](5) == identity(5, _types={"T": int})
+    assert two_type_args[int, str]() == two_type_args(_types={"A": int, "B": str})
+
+
+def test_subscript_wrong_arity_raises():
+    with pytest.raises(TypeError):
+        two_type_args[int]()  # needs two type args
+
+
+def test_subscript_static_method():
+    box = GenericBox.new[int](value=5)
+    assert isinstance(box, GenericBox)
+    assert box.value == 5
+
+
+def test_subscript_instance_method():
+    b = GenericBox[int](value=5)
+    assert b.pair_with[str]("hello world") == "int | string"
+
+
+def test_subscript_named_static_distinct_names():
+    assert NamedStatic.make[int, str](1, "x") == "int | string"
+
+
 # --- extract<A, B, C, D>(a: GenericPair<GenericPair<A,B>, GenericPair<C,D>>) --
 # Nested generic. Binding-sensitive: body is `reflect.type_of<A|B|C|D>()`.
 
