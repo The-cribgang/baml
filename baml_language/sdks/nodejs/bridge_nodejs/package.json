@@ -57,6 +57,6 @@
     "vitest": "^3.2.3"
   },
   "dependencies": {
-    "protobufjs": "^7.6.2"
+    "protobufjs": "^7.6.5"
   }
 }
